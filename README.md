@@ -1,16 +1,43 @@
-find ./ \
-  -type f \
-  \( -name "*.yaml" \
-     -o -name "*.yml" \
-     -o -name "*.tpl" \
-     -o -name "*.properties" \
-     -o -name "*.template" \
-     -o -name "*.xml" \
-     -o -name "*.conf" \
-     -o -name "*.sh" \
-     -o -name "*.txt" \) \
-  -print0 |
-while IFS= read -r -d '' f; do
-  iconv -f UTF-8 -t UTF-8 "$f" >/dev/null 2>&1 ||
-  echo "NON UTF8 -> $f"
-done
+
+(async () => {
+  const config = window.sentinelConfig;
+  if (!config?.body) {
+    throw new Error("Configurazione sentinelConfig non trovata");
+  }
+
+  const risposta = await fetch(
+    "/SentinelWebDashboard/document/report/R_View_All",
+    config
+  );
+
+  if (!risposta.ok) {
+    throw new Error("Errore HTTP " + risposta.status);
+  }
+
+  const dati = await risposta.json();
+  const conteggi = [];
+
+  function cerca(valore, percorso = "") {
+    if (!valore || typeof valore !== "object") return;
+
+    for (const [chiave, contenuto] of Object.entries(valore)) {
+      const posizione = percorso + "." + chiave;
+
+      if (chiave === "noTotalResults") {
+        conteggi.push({
+          percorso: posizione,
+          eventi: contenuto
+        });
+      }
+
+      cerca(contenuto, posizione);
+    }
+  }
+
+  cerca(dati);
+  console.table(conteggi);
+
+  if (!conteggi.length) {
+    console.log("Conteggio non trovato nella risposta", dati);
+  }
+})().catch(console.error);
