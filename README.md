@@ -21,4 +21,18 @@
 
   body.set("filters", JSON.stringify(filtri));
 
-  const
+  const risposta = await fetch(
+    "/SentinelWebDashboard/document/report/R_View_All",
+    { ...config, body: body.toString() }
+  );
+  if (!risposta.ok) throw new Error("HTTP " + risposta.status);
+
+  const dati = await risposta.json();
+  window.sentinelDettaglioGrande = dati;
+  const doc = dati.documents[0];
+
+  console.log("CASO:", JSON.stringify(caso));
+  console.log("TOTALE:", doc.noTotalResults);
+  console.log("RIGHE RICEVUTE:", doc.rows?.length);
+  console.log("PAGINAZIONE:", JSON.stringify(doc.pagination));
+})().catch(console.error);
