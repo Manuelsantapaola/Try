@@ -1,1 +1,3 @@
-grep -F '/login/v1/auth/user-id' application.log | grep -F '"true-client-ip":"101.56.89.81"' | grep -o '"codiceFiscale":"[^"]*"' | sort | uniq -c | sort -nr | head -10
+grep 'Failed handshake with' smps.log |
+sed -nE 's/.*::ffff:([0-9.]+):[0-9]+.*/\1/p' |
+sort | uniq -c | sort -nr
